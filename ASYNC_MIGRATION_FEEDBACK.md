@@ -1,25 +1,14 @@
-# 1. Before you paste
-
-- If your team shares `feature/dev`, move the work to its own branch and don't push your local `feature/dev`:
+# Message for the agent
 
 ```
-git switch -c feature/async-migration
-```
-
-- Start the app and classify one document to make sure it still works.
-
-# 2. Message for the agent
-
-```
-Phase 2 looks good. Make these two fixes in a separate commit:
-1. When the pgbouncer flag is on, also set prepared_statement_name_func to generate unique names, as the SQLAlchemy asyncpg docs recommend. Check their pooling advice too, and tell me what you chose. Add a test.
-2. Retry a read query once if the connection drops mid-query, within the request deadline. Never retry a timeout. Add tests for both.
-Also show me the asyncpg type differences table and the full step 2.7 script. Don't run the script.
-
-Then do Phase 3 only:
-3. Copy contextvars into the CPU pool threads, so request and document ids still appear in their logs.
-4. Confirm the shared caches and BM25 index are never modified after startup, since several threads will read them at once.
-5. A timed-out pillar can't stop a thread that's already running. Measure how long retrieval takes on our largest document, and tell me if that could block the pool.
-6. Test that sync and async give identical results for all three pillars.
-Commit Phase 3 locally as its own commit, don't push, then stop and show me the summary and test results.
+Phase 3 looks good. Go ahead with Phase 4 only. Don't connect it to the router yet, that's Phase 5.
+1. Work out the pillar deadline after the DB fetch: min(pillar_timeout_s, time left in the request - 10s). Pass the same deadline to the LLM calls.
+2. If the DB fetch itself fails, keep today's error response. Don't report it as failed pillars or as the all-pillars 502.
+3. Return 502 only when every requested pillar that has a runner failed or timed out. not_implemented pillars don't count.
+4. Set the request id and document id for logging in classify_async. If the request id comes from a header, limit its length and allowed characters. Check that ids don't leak between concurrent requests.
+5. If the client disconnects, cancel all pillars and free their LLM slots. Add a test.
+6. Also test: a slow DB fetch plus one slow pillar still returns the finished pillars, one pillar failing, all failing, and a mix of failed and not_implemented.
+7. Check that error responses contain no exception text.
+Also list every change so far that affects the current sync app (log format, timestamps, error messages), so I can check each one.
+Commit Phase 4 locally as its own commit, don't push, then stop and show me the summary and test results.
 ```
