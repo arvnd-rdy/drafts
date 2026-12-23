@@ -1,13 +1,19 @@
+# 1. Check the branch first
+
+Run `git branch --show-current`. If it says `feature/dev` and other people use that branch, move the work to its own branch:
+
 ```
-Phase 1 looks good. Before I commit, fix or confirm these:
-1. The library's own 429 retry must stay on for the current sync path. Turn it off only at the Phase 5 switch-over, including in the Helm values. Confirm it hasn't changed for the running app, and add this to step 5.1.
-2. Refresh the token before taking an LLM slot, so a slow refresh doesn't block all 8. Add a test.
-3. Confirm the attempt timeout is min(call_timeout_s, time left until the deadline), and that waiting for a slot also stops at the deadline. Add a test for both.
-Re-run the tests and show me the diff for these changes. Once I've committed, start Phase 2 only. Don't connect to the real database without asking me.
+git switch -c feature/async-migration
 ```
 
-After it finishes:
+# 2. Message for the agent
 
-1. Click Keep in Copilot.
-2. Run `git status` and check that no secrets or `.env` files are listed.
-3. Commit it as its own Phase 1 commit. If Phase 0 isn't committed yet, do that first.
+```
+Phase 0 and 1 commits look good. Go ahead with Phase 2 only, using fake executors.
+1. Share the SQL and row mapping between the sync and async versions. Don't copy them.
+2. asyncpg handles types differently from the sync driver. List every query parameter and returned column that could behave differently (dates, UUID, JSON, arrays, vectors, NULLs) and how you handle each one.
+3. Make sure database errors and logs never include the connection URL, password or query parameter values.
+4. Add tests: pool timeout and query timeout both become DatabaseError, and the engine is disposed on shutdown.
+5. Write a small read-only script for step 2.7 that runs each query through both the sync and async paths on the dev database and compares the rows. Don't run it. Show it to me first.
+Commit Phase 2 locally as its own commit, don't push, then stop and show me the summary and test results.
+```
