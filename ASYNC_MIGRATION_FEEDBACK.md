@@ -1,11 +1,11 @@
 ```
-Let the CPU runs finish in the background. Meanwhile, give me:
-1. The exact command to run the step 2.7 script on dev, and what a good result looks like.
-2. The ORDER BY findings.
-Don't run the script yourself.
-
-When the CPU runs finish:
-3. Tell me what caused the 23.8 s /health freeze. If chunk parsing is blocking the event loop, move it to the CPU pool, add a test, and re-run only 188 and 2000 chunks at 400m and 1000m.
-4. Tell me if our liveness probe would restart the pod, and recommend a CPU limit.
-Commit locally and don't push. Then do Phase 7 steps 7.1, 7.2 and 7.4, and write the 7.3 comparison script without running it.
+Check whether the CPU runs have finished, then carry on:
+1. Show /health times before and after the fix, for 188 and 2000 chunks at 400m and 1000m. Tell me what caused the freeze and whether the liveness probe would restart the pod.
+2. Commit the fix locally.
+3. Re-run the step 6.5 load test on the fixed code, with nothing else running: 8 clients, then 16 clients. Save results to a file as it goes, so an interruption doesn't lose them. Report requests per minute, p95 time, 503s and timeouts.
+4. Then finish 7.1, 7.2 and 7.4, and write the 7.3 script without running it.
+5. Give me the exact step 2.7 command and the ORDER BY findings.
+Fakes only. Don't push.
 ```
+
+While the load test runs, don't press Ctrl + C or close that terminal.
