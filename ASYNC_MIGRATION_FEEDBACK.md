@@ -1,21 +1,24 @@
 # 1. Before you paste
 
-If your team shares `feature/dev`, move to your own branch first:
+Start a new chat with the agent, and send this first:
 
 ```
-git switch -c feature/async-migration
+Read local_planning/async_migration_plan.md, including the progress log, and the last 7 commits. Phases 0 to 5 are done, except 5.4. Don't change anything yet.
 ```
 
 # 2. Message for the agent
 
 ```
-Phase 4 is approved. Go ahead with Phase 5 steps 5.1, 5.2, 5.3 and 5.5 only, as one commit. Don't do 5.4 (removing the sync code).
-1. Check the in-flight limit before any DB or LLM work. Always free the place: on success, error, timeout, cancel and client disconnect. Test each one.
-2. Turn off the library retries in the Dockerfile and Helm values. At startup, log a clear warning if either setting is missing, so local runs don't end up with double retries.
-3. If the DB or cache load fails at startup, stop with a clear error. If only the first token fetch fails, log a warning and try again on the first request.
-4. Health endpoints must still answer quickly when all in-flight places are taken. Add a test.
-5. Test client disconnect against a real uvicorn server with our actual middleware, using fake LLM and DB. Middleware can hide disconnects from the handler.
-6. On the same server, test 200, 200 with one failed pillar, 404, 502, 503 with Retry-After, and 504.
-7. Confirm that reverting this one commit brings back the old behaviour.
-Don't connect to the real database or LLM. Commit locally, don't push, then stop and show me the summary, the test results, the app.py and router diffs, and the full step 2.7 script.
+Phase 5 is approved. Next:
+A. Fix the step 2.7 script, but don't run it:
+1. Compare row order too, wherever the SQL has ORDER BY. Tell me about any query where order matters but has no ORDER BY, especially document chunks.
+2. Refuse to run unless the environment is dev.
+3. Give me the exact command to run it myself.
+
+B. Then do Phase 6, as its own commit:
+4. On shutdown, stop taking new requests and let running ones finish, up to request_timeout_s. Set the uvicorn graceful timeout and the Helm terminationGracePeriodSeconds to match, and test it.
+5. Measure memory per process with the caches loaded. Recommend 1 worker per pod with more pods, or several workers per pod, and explain why.
+6. Log time per pillar, time waiting for an LLM slot, retries, and the number of 503s.
+7. Write the load test with a fake LLM that takes 12-35 s per call. Run it locally with fakes only. Report requests per minute, p95 time, 503s and timeouts.
+Don't connect to the real database or LLM. Commit locally, don't push, then stop and show me the results.
 ```
