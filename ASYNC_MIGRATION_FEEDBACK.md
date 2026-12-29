@@ -1,21 +1,22 @@
 # Message for the agent
 
 ```
-Go with option 3. Raise the limit to 70,000 and keep entity names in full on
-the cards. No short codes.
+Do not adopt Experiment A and do not change any prompt. Next is analysis of the
+labels only. No LLM calls.
 
-Before running:
-1. GAUs 981 and 1101: set products to "not stated". Keep them in the list.
-2. GAU 107: check whether the description writes "U.S.", "USA" or "United
-   States". If so, restore the country. Make the code check treat these as the
-   same as "US", and do the same for UK / U.K. / United Kingdom.
-3. Rebuild only the cards affected.
-
-Then run Experiment A without waiting, and report:
-- Precision and recall for baseline vs A: overall, by category, per document.
-- Of the 48 GAUs that search dropped, how many did A find?
-- Which correct baseline picks did A lose?
-- Correct vs extra picks by verdict.
-- Input tokens and call duration per document.
-Then STOP. No rule changes yet.
+1. How many labelled records with expected GAUs exist in total, beyond these 13?
+   Give counts by category. Use all of them for the points below.
+2. Label frequency: for each GAU, how many records expect it. Show the top 40,
+   and how many GAUs are never expected.
+3. Groups: which GAUs are usually expected together? Check by name prefix
+   (Markets, Banking, Wealth, Services, ICRM, Risk, Finance, Operations).
+   When one unit in a group is expected, how often are the others?
+4. Oversight vs business: share of expected GAUs by card role (performs /
+   oversees / advises), compared with the share in Experiment A's extra picks.
+5. Simple baseline, no LLM: for each record, predict the N most common GAUs
+   from the OTHER records only. Report precision and recall for N = 5, 10, 15.
+6. Are any expected GAUs among the 11 filtered out as retired? List them.
+7. What do Category 1/2 and Category 3 mean, and were their labels made
+   differently? Quote where you found it. If it is not documented, say so.
+Then STOP.
 ```
